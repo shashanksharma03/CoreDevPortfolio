@@ -3,7 +3,9 @@
     "allow": [
       "Bash(git remote set-url:*)",
       "Bash(git push:*)",
-      "Bash(where:*)"
+      "Bash(where:*)",
+      "Bash(node --version:*)",
+      "Bash(gh --version)"
     ]
   }
 }
