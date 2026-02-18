@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CoreDev | Digital Marketing & Software Solutions</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #030303;
+            --bg-card: #0c0c0c;
+            --accent: #00d4aa;
+            --accent-glow: rgba(0, 212, 170, 0.4);
+            --accent-secondary: #00ffcc;
+            --text-primary: #ffffff;
+            --text-muted: #555555;
+            --border: #1a1a1a;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; scroll-snap-type: y mandatory; scroll-snap-stop: always; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 18px;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        .bg-gradient {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .bg-gradient::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background:
+                radial-gradient(ellipse at 20% 20%, rgba(0, 212, 170, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(0, 255, 204, 0.05) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(0, 212, 170, 0.03) 0%, transparent 70%);
+            animation: bgMove 20s ease-in-out infinite;
+        }
+
+        @keyframes bgMove {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(2%, 2%) rotate(1deg); }
+            66% { transform: translate(-1%, 1%) rotate(-1deg); }
+        }
+
+        .grid-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-image: linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .progress-bar {
+            position: fixed;
+            top: 0; left: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
+            z-index: 1000;
+            transition: width 0.2s ease;
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        .slide-counter {
+            position: fixed;
+            bottom: 40px; left: 40px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            color: var(--text-muted);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .slide-counter .current {
+            font-size: 28px;
+            color: var(--accent);
+            font-weight: 600;
+            text-shadow: 0 0 30px var(--accent-glow);
+        }
+
+        .slide-counter .divider {
+            width: 50px;
+            height: 1px;
+            background: linear-gradient(90deg, var(--border), transparent);
+        }
+
+        .nav-hints {
+            position: fixed;
+            bottom: 40px; right: 40px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--text-muted);
+            z-index: 100;
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-hints kbd {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 6px 12px;
+            border-radius: 6px;
+            margin-right: 6px;
+            font-size: 10px;
+        }
+
+        .slide {
+            min-height: 100vh;
+            padding: 60px 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            scroll-snap-align: start;
+            z-index: 1;
+        }
+
+        .slide-header { margin-bottom: 35px; }
+
+        .slide-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            color: var(--accent);
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeUp 0.6s ease forwards;
+        }
+
+        .slide-title {
+            font-family: 'Instrument Serif', serif;
+            font-size: clamp(2rem, 4vw, 3.5rem);
+            font-weight: 400;
+            line-height: 1.1;
+            max-width: 800px;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeUp 0.6s ease 0.1s forwards;
+        }
+
+        .slide-title .highlight { color: var(--accent); }
+
+        /* Hero */
+        .hero-content { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+
+        .hero-text h1 {
+            font-family: 'Instrument Serif', serif;
+            font-size: clamp(2.5rem, 5vw, 4.5rem);
+            line-height: 1.05;
+            margin-bottom: 22px;
+            opacity: 0;
+            transform: translateY(40px);
+            animation: fadeUp 0.7s ease forwards;
+        }
+
+        .hero-text h1 .highlight { color: var(--accent); }
+
+        .hero-text p {
+            font-size: 1.05rem;
+            color: var(--text-muted);
+            line-height: 1.7;
+            max-width: 450px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeUp 0.6s ease 0.2s forwards;
+        }
+
+        .hero-services { display: flex; flex-direction: column; gap: 12px; }
+
+        .service-pill {
+            background: linear-gradient(135deg, var(--bg-card) 0%, rgba(20,20,20,1) 100%);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px 26px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0;
+            transform: translateX(40px);
+        }
+
+        .service-pill:nth-child(1) { animation: slideIn 0.5s ease 0.3s forwards; }
+        .service-pill:nth-child(2) { animation: slideIn 0.5s ease 0.4s forwards; }
+
+        @keyframes slideIn { to { opacity: 1; transform: translateX(0); } }
+
+        .service-pill:hover {
+            border-color: var(--accent);
+            transform: translateX(16px);
+            box-shadow: 0 10px 40px -10px var(--accent-glow);
+        }
+
+        .service-pill .icon { font-size: 1.8rem; filter: drop-shadow(0 0 10px var(--accent-glow)); }
+
+        .service-pill .text h3 { font-size: 1.05rem; font-weight: 600; margin-bottom: 4px; }
+        .service-pill .text p { font-size: 0.8rem; color: var(--text-muted); }
+
+        /* Services Grid */
+        .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+
+        .service-card {
+            background: linear-gradient(180deg, var(--bg-card) 0%, #080808 100%);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 28px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .service-card.visible { opacity: 1; transform: translateY(0); }
+
+        .service-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-8px);
+            box-shadow: 0 20px 50px -15px var(--accent-glow);
+        }
+
+        .service-card .icon { font-size: 1.8rem; margin-bottom: 18px; display: block; filter: drop-shadow(0 0 15px var(--accent-glow)); }
+        .service-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 10px; }
+        .service-card p { color: var(--text-muted); font-size: 0.82rem; line-height: 1.5; }
+
+        /* Strategy List */
+        .strategy-list { display: flex; flex-direction: column; gap: 10px; }
+
+        .strategy-item {
+            background: linear-gradient(135deg, var(--bg-card) 0%, #090909 100%);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px 22px;
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateX(30px);
+        }
+
+        .strategy-item.visible { opacity: 1; transform: translateX(0); }
+
+        .strategy-item:hover {
+            border-color: var(--accent);
+            box-shadow: 0 5px 20px -5px var(--accent-glow);
+        }
+
+        .strategy-item .num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--accent);
+            background: rgba(0, 212, 170, 0.1);
+            padding: 6px 12px;
+            border-radius: 8px;
+            white-space: nowrap;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .strategy-item .content h4 { font-size: 1rem; font-weight: 600; margin-bottom: 4px; }
+        .strategy-item .content p { color: var(--text-muted); font-size: 0.85rem; }
+
+        /* Budget */
+        .budget-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 30px; }
+
+        .budget-card {
+            background: linear-gradient(180deg, var(--bg-card) 0%, #070707 100%);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 32px 28px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .budget-card.visible { opacity: 1; transform: translateY(0); }
+
+        .budget-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
+        }
+
+        .budget-card:hover { transform: translateY(-10px); box-shadow: 0 25px 50px -20px var(--accent-glow); }
+
+        .budget-percent {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 3rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 14px;
+        }
+
+        .budget-label { font-size: 1rem; font-weight: 600; margin-bottom: 8px; }
+        .budget-desc { color: var(--text-muted); font-size: 0.8rem; }
+
+        /* Roadmap */
+        .roadmap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; position: relative; }
+
+        .roadmap::before {
+            content: '';
+            position: absolute;
+            top: 40px; left: 12%;
+            width: 76%; height: 2px;
+            background: linear-gradient(90deg, var(--border), var(--accent), var(--border));
+            opacity: 0.4;
+        }
+
+        .roadmap-card {
+            background: linear-gradient(180deg, var(--bg-card) 0%, #080808 100%);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 24px;
+            position: relative;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .roadmap-card.visible { opacity: 1; transform: translateY(0); }
+
+        .roadmap-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
+            border-radius: 18px 18px 0 0;
+        }
+
+        .roadmap-card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px -15px var(--accent-glow); }
+
+        .month-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            color: var(--accent);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .roadmap-card h3 { font-family: 'Instrument Serif', serif; font-size: 1.2rem; margin-bottom: 14px; }
+        .roadmap-card ul { list-style: none; }
+        .roadmap-card li { color: var(--text-muted); padding: 5px 0; padding-left: 18px; position: relative; font-size: 0.8rem; transition: color 0.3s; }
+        .roadmap-card li::before { content: '→'; position: absolute; left: 0; color: var(--accent); transition: transform 0.3s; }
+        .roadmap-card:hover li { color: var(--text-primary); }
+        .roadmap-card:hover li::before { transform: translateX(4px); }
+
+        /* Two Column */
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+        .col h2 { font-family: 'Instrument Serif', serif; font-size: 1.4rem; margin-bottom: 18px; }
+        .col h2 .highlight { color: var(--accent); }
+
+        /* Pricing */
+        .pricing-table { width: 100%; border-collapse: separate; border-spacing: 0 6px; margin-top: 16px; }
+        .pricing-table th, .pricing-table td { padding: 18px 20px; text-align: left; background: var(--bg-card); }
+        .pricing-table th:first-child { border-radius: 14px 0 0 14px; }
+        .pricing-table th:last-child { border-radius: 0 14px 14px 0; }
+        .pricing-table td:first-child { border-radius: 14px 0 0 14px; }
+        .pricing-table td:last-child { border-radius: 0 14px 14px 0; }
+        .pricing-table th { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--text-muted); letter-spacing: 2px; text-transform: uppercase; background: transparent; }
+        .pricing-table .price { font-family: 'JetBrains Mono', monospace; font-size: 1.4rem; color: var(--accent); font-weight: 600; text-shadow: 0 0 20px var(--accent-glow); }
+        .pricing-table tbody tr { transition: all 0.3s ease; }
+        .pricing-table tbody tr:hover td { background: rgba(0, 212, 170, 0.08); }
+
+        /* CTA */
+        .cta-content { text-align: center; max-width: 700px; margin: 0 auto; }
+        .cta-content h1 { font-family: 'Instrument Serif', serif; font-size: clamp(2.5rem, 5vw, 4rem); margin-bottom: 28px; }
+        .cta-content p { font-size: 1.15rem; color: var(--text-muted); margin-bottom: 50px; line-height: 1.7; }
+        .contact-grid { display: flex; justify-content: center; gap: 50px; flex-wrap: wrap; }
+        .contact-item { text-align: center; }
+        .contact-item .label { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-muted); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
+        .contact-item .value { font-size: 1.05rem; }
+        .contact-item .value a { color: var(--accent); text-decoration: none; transition: all 0.3s; }
+        .contact-item .value a:hover { text-shadow: 0 0 20px var(--accent-glow); }
+
+        /* Animations */
+        @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+
+        /* Responsive */
+        @media (max-width: 1200px) { .services-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 1024px) {
+            .hero-content, .two-col, .budget-grid, .roadmap { grid-template-columns: 1fr; }
+            .slide { padding: 60px 40px; }
+            .services-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            .slide-counter, .nav-hints { bottom: 20px; }
+            .slide-counter { left: 20px; }
+            .nav-hints { right: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-gradient"></div>
+    <div class="grid-overlay"></div>
+    <div class="progress-bar" id="progress"></div>
+
+    <div class="slide-counter">
+        <span class="current">01</span>
+        <span class="divider"></span>
+        <span>09</span>
+    </div>
+
+    <div class="nav-hints">
+        <span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
+        <span><kbd>Space</kbd> Next</span>
+    </div>
+
+    <!-- SLIDE 1: Hero -->
+    <section class="slide" id="slide1">
+        <div class="slide-header"><div class="slide-number">01 — Introduction</div></div>
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1>We Build.<br>We <span class="highlight">Grow.</span></h1>
+                <p>Digital marketing that drives real results. Custom software that solves real problems. Your business deserves both.</p>
+            </div>
+            <div class="hero-services">
+                <div class="service-pill">
+                    <span class="icon">📈</span>
+                    <div class="text">
+                        <h3>Digital Marketing</h3>
+                        <p>Google Ads, Meta Ads, SEO, Social Media & Email</p>
+                    </div>
+                </div>
+                <div class="service-pill">
+                    <span class="icon">💻</span>
+                    <div class="text">
+                        <h3>Custom Software</h3>
+                        <p>Web apps, automation & mobile solutions</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SLIDE 2: Digital Marketing Services -->
+    <section class="slide" id="slide2">
+        <div class="slide-header">
+            <div class="slide-number">02 — Digital Marketing</div>
+            <h1 class="slide-title">Our <span class="highlight">Services</span></h1>
+        </div>
+        <div class="services-grid">
+            <div class="service-card"><span class="icon">🔍</span><h3>Google Ads</h3><p>Search, Display & Performance Max campaigns with conversion tracking.</p></div>
+            <div class="service-card"><span class="icon">📱</span><h3>Meta Ads</h3><p>Facebook & Instagram advertising with audience targeting & retargeting.</p></div>
+            <div class="service-card"><span class="icon">👻</span><h3>Snapchat Ads</h3><p>Reach younger audiences with vertical video & AR experiences.</p></div>
+            <div class="service-card"><span class="icon">🎯</span><h3>SEO</h3><p>On-page, off-page & technical SEO to rank higher organically.</p></div>
+            <div class="service-card"><span class="icon">📧</span><h3>Email Marketing</h3><p>Automated workflows, drip campaigns & newsletters.</p></div>
+            <div class="service-card"><span class="icon">📲</span><h3>Social Media</h3><p>Content strategy & growth across Instagram, Facebook & LinkedIn.</p></div>
+        </div>
+    </section>
+
+    <!-- SLIDE 3: Meta Ads Strategy -->
+    <section class="slide" id="slide3">
+        <div class="slide-header">
+            <div class="slide-number">03 — Meta Ads Strategy</div>
+            <h1 class="slide-title">Meta Ads <span class="highlight">Growth Plan</span></h1>
+        </div>
+        <div class="strategy-list">
+            <div class="strategy-item"><span class="num">01</span><div class="content"><h4>Audience Research</h4><p>Core, custom & lookalike audiences from high-value customers.</p></div></div>
+            <div class="strategy-item"><span class="num">02</span><div class="content"><h4>Funnel Strategy</h4><p>Awareness → Engagement → Conversion. Never skip steps.</p></div></div>
+            <div class="strategy-item"><span class="num">03</span><div class="content"><h4>Creative Testing</h4><p>Video, carousel, static — let data decide what wins.</p></div></div>
+            <div class="strategy-item"><span class="num">04</span><div class="content"><h4>Retargeting</h4><p>Personalized follow-ups for visitors & engaged users.</p></div></div>
+            <div class="strategy-item"><span class="num">05</span><div class="content"><h4>Scaling</h4><p>Double down on winners. Kill what doesn't work.</p></div></div>
+        </div>
+    </section>
+
+    <!-- SLIDE 4: Google Ads Strategy -->
+    <section class="slide" id="slide4">
+        <div class="slide-header">
+            <div class="slide-number">04 — Google Ads Strategy</div>
+            <h1 class="slide-title">Google Ads — <span class="highlight">Capturing Intent</span></h1>
+        </div>
+        <div class="strategy-list">
+            <div class="strategy-item"><span class="num">01</span><div class="content"><h4>Search Ads</h4><p>Appear exactly when customers search for what you offer.</p></div></div>
+            <div class="strategy-item"><span class="num">02</span><div class="content"><h4>Keyword Research</h4><p>Map search terms to buyer intent. "Cheap" vs "Best".</p></div></div>
+            <div class="strategy-item"><span class="num">03</span><div class="content"><h4>Competitor Targeting</h4><p>Bid on competitor terms & capture their customers.</p></div></div>
+            <div class="strategy-item"><span class="num">04</span><div class="content"><h4>Negative Keywords</h4><p>Filter irrelevant traffic. Every rupee counts.</p></div></div>
+            <div class="strategy-item"><span class="num">05</span><div class="content"><h4>Conversion Focus</h4><p>Optimized for leads, calls, sales. Not vanity metrics.</p></div></div>
+        </div>
+    </section>
+
+    <!-- SLIDE 5: Budget Allocation -->
+    <section class="slide" id="slide5">
+        <div class="slide-header">
+            <div class="slide-number">05 — Investment</div>
+            <h1 class="slide-title">Budget <span class="highlight">Allocation</span></h1>
+        </div>
+        <div class="budget-grid">
+            <div class="budget-card"><div class="budget-percent">60%</div><div class="budget-label">Conversion</div><div class="budget-desc">Search ads, high-intent audiences</div></div>
+            <div class="budget-card"><div class="budget-percent">25%</div><div class="budget-label">Retargeting</div><div class="budget-desc">Warm audiences, engaged users</div></div>
+            <div class="budget-card"><div class="budget-percent">15%</div><div class="budget-label">Testing</div><div class="budget-desc">New creatives, audiences, angles</div></div>
+        </div>
+    </section>
+
+    <!-- SLIDE 6: 90-Day Roadmap -->
+    <section class="slide" id="slide6">
+        <div class="slide-header">
+            <div class="slide-number">06 — Roadmap</div>
+            <h1 class="slide-title">90-Day <span class="highlight">Growth Plan</span></h1>
+        </div>
+        <div class="roadmap">
+            <div class="roadmap-card"><div class="month-label">Month 1</div><h3>Data & Testing</h3><ul><li>Campaign setup</li><li>Audience testing</li><li>Benchmark establishment</li></ul></div>
+            <div class="roadmap-card"><div class="month-label">Month 2</div><h3>Optimization</h3><ul><li>Kill underperformers</li><li>Refine audiences</li><li>Reduce cost-per-result</li></ul></div>
+            <div class="roadmap-card"><div class="month-label">Month 3</div><h3>Scaling</h3><ul><li>Scale winning campaigns</li><li>Expand to new audiences</li><li>Maximize ROAS</li></ul></div>
+        </div>
+    </section>
+
+    <!-- SLIDE 7: Custom Software -->
+    <section class="slide" id="slide7">
+        <div class="slide-header">
+            <div class="slide-number">07 — Custom Software</div>
+            <h1 class="slide-title">We <span class="highlight">Build</span></h1>
+        </div>
+        <div class="two-col">
+            <div class="col">
+                <h2>Why <span class="highlight">Custom?</span></h2>
+                <div class="strategy-list">
+                    <div class="strategy-item"><span class="num">01</span><div class="content"><h4>Built for You</h4><p>Every piece solves your specific business problems.</p></div></div>
+                    <div class="strategy-item"><span class="num">02</span><div class="content"><h4>Scale Forever</h4><p>No monthly fees. No platform limits. Own your tool.</p></div></div>
+                    <div class="strategy-item"><span class="num">03</span><div class="content"><h4>Full Integration</h4><p>Connects with your existing tools & CRM.</p></div></div>
+                </div>
+            </div>
+            <div class="col">
+                <h2>What We <span class="highlight">Build</span></h2>
+                <div class="strategy-list">
+                    <div class="strategy-item"><span class="num">+</span><div class="content"><h4>Web Applications</h4><p>Custom dashboards, portals & SaaS products.</p></div></div>
+                    <div class="strategy-item"><span class="num">+</span><div class="content"><h4>Automation Tools</h4><p>Workflow automation, bots & scripts.</p></div></div>
+                    <div class="strategy-item"><span class="num">+</span><div class="content"><h4>Mobile Apps</h4><p>iOS & Android apps for your business.</p></div></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SLIDE 8: Software Pricing -->
+    <section class="slide" id="slide8">
+        <div class="slide-header">
+            <div class="slide-number">08 — Investment</div>
+            <h1 class="slide-title">Software <span class="highlight">Pricing</span></h1>
+        </div>
+        <table class="pricing-table">
+            <thead><tr><th>Package</th><th>What's Included</th><th>Features</th><th>Price</th></tr></thead>
+            <tbody>
+                <tr><td><strong>Starter</strong></td><td>5 Functions</td><td>3 Features</td><td class="price">₹10-15K</td></tr>
+                <tr><td><strong>Growth</strong></td><td>10 Functions</td><td>5 Features</td><td class="price">₹40K</td></tr>
+                <tr><td><strong>Enterprise</strong></td><td>Unlimited</td><td>Custom</td><td class="price">Custom Quote</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- SLIDE 9: CTA -->
+    <section class="slide" id="slide9">
+        <div class="cta-content">
+            <div class="slide-number" style="margin-bottom: 20px;">09 — Let's Talk</div>
+            <h1>Ready to <span class="highlight">Grow?</span></h1>
+            <p>Let's build something great together.</p>
+            <div class="contact-grid">
+                <div class="contact-item"><div class="label">Shashank Sharma</div><div class="value">Digital Marketing</div></div>
+                <div class="contact-item"><div class="label">Shubh Krishna Singh</div><div class="value">Software Development</div></div>
+                <div class="contact-item"><div class="label">Phone</div><div class="value"><a href="tel:+918810517709">+91 88105 17709</a></div></div>
+                <div class="contact-item"><div class="label">Email</div><div class="value"><a href="mailto:sharmashashank068@gmail.com">sharmashashank068@gmail.com</a></div></div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        const progressBar = document.getElementById('progress');
+        const slideCounter = document.querySelector('.slide-counter .current');
+        const slides = document.querySelectorAll('.slide');
+        const animateElements = document.querySelectorAll('.service-card, .strategy-item, .budget-card, .roadmap-card');
+
+        function updateProgress() {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = (scrollTop / docHeight) * 100;
+            progressBar.style.width = progress + '%';
+            const currentSlide = Math.round(progress / 11.11) + 1;
+            slideCounter.textContent = currentSlide.toString().padStart(2, '0');
+        }
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('visible');
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+        animateElements.forEach(el => observer.observe(el));
+
+        document.addEventListener('keydown', (e) => {
+            const currentSlideIndex = Array.from(slides).findIndex(slide => {
+                const rect = slide.getBoundingClientRect();
+                return rect.top >= -100 && rect.top <= 100;
+            });
+
+            if (e.key === 'ArrowDown' || e.key === ' ') {
+                e.preventDefault();
+                if (currentSlideIndex < slides.length - 1) slides[currentSlideIndex + 1].scrollIntoView({ behavior: 'smooth' });
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (currentSlideIndex > 0) slides[currentSlideIndex - 1].scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+
+        window.addEventListener('scroll', updateProgress);
+        updateProgress();
+    </script>
+</body>
+</html>
